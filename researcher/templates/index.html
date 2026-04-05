@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Agentic Researcher</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg: #f8fafc;
+            --text: #1e293b;
+        }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            margin: 0; 
+            padding: 50px; 
+            background: var(--bg); 
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+        }
+        .container { 
+            background: white; 
+            padding: 40px; 
+            border-radius: 15px; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1); 
+            width: 100%;
+            max-width: 800px;
+        }
+        h1 { color: var(--primary); margin-bottom: 30px; text-align: center; }
+        h2 { font-size: 1.2rem; margin-top: 25px; border-left: 4px solid var(--primary); padding-left: 10px; }
+        
+        .status-msg {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+        .success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+        
+        form { display: flex; gap: 10px; margin-top: 15px; }
+        input[type="file"], input[type="text"] {
+            flex-grow: 1;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            outline: none;
+        }
+        input[type="text"]:focus { border-color: var(--primary); }
+        
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+        button:hover { opacity: 0.9; }
+
+        .result-box {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f1f5f9;
+            border-radius: 10px;
+            line-height: 1.6;
+            white-space: pre-wrap; /* Maintains AI formatting */
+        }
+        .loader {
+            display: none;
+            margin-top: 10px;
+            font-style: italic;
+            color: #64748b;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🚀 Agentic RAG Researcher</h1>
+
+    {% if message %}
+        <div class="status-msg success">
+            {{ message }}
+        </div>
+    {% endif %}
+
+    <div class="section">
+        <h2>1. Knowledge Ingestion</h2>
+        <p style="font-size: 0.9rem; color: #64748b;">Upload a PDF to store it in the local Vector Database (ChromaDB).</p>
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="file" name="document" required>
+            <button type="submit" name="upload_btn">Upload & Index</button>
+        </form>
+    </div>
+
+    <hr style="margin: 40px 0; border: 0; border-top: 1px solid #e2e8f0;">
+
+    <div class="section">
+        <h2>2. Agentic Query</h2>
+        <p style="font-size: 0.9rem; color: #64748b;">The CrewAI agents will retrieve data and analyze it for you.</p>
+        <form method="POST" onsubmit="showLoader()">
+            {% csrf_token %}
+            <input type="text" name="question" placeholder="Ask a question about the document..." required>
+            <button type="submit" name="ask_btn">Run Crew</button>
+        </form>
+        <div id="loading-text" class="loader">Agents are working... please wait...</div>
+    </div>
+
+    {% if result %}
+    <div class="result-box">
+        <h3 style="margin-top: 0;">AI Crew Result:</h3>
+        {{ result }}
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    function showLoader() {
+        document.getElementById('loading-text').style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
